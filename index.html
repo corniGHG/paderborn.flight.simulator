@@ -4422,7 +4422,11 @@ function boot3DEngine() {
   let cachedViewH = initH;
 
   function updateTownLabels() {
-    if (!state.showLabels || state.inMainMenu) return;
+    if (!state.showLabels || state.inMainMenu) {
+      labelsLayer.style.display = 'none';
+      return;
+    }
+    labelsLayer.style.display = 'block';
     const halfW = cachedViewW * 0.5;
     const halfH = cachedViewH * 0.5;
 
@@ -4626,74 +4630,21 @@ function boot3DEngine() {
     const hintSp = document.getElementById('hint-special');
 
     if (spec.isHeli) {
+      if (gearBtn) gearBtn.style.display = 'none';
       hintAd.textContent = 'A / D: Drehen links / rechts';
       hintWs.textContent = 'W / S: Nase runter + Vorwärts / Nase hoch + Rückwärts';
       hintSp.textContent = 'Heli • Wasserbeutel [F] • Senkrecht mit Schub [Space/Shift]';
     } else {
-  function updateTownLabels() {
-    if (!state.showLabels || state.inMainMenu) {
-      labelsLayer.style.display = 'none';
-      return;
-    }
-    labelsLayer.style.display = 'block';
-    camera.updateMatrixWorld();
-
-    const halfW = cachedViewW * 0.5;
-    const halfH = cachedViewH * 0.5;
-    const maxStationDistSq = 950 * 950;
-
-    for (let i = 0; i < townLabelItems.length; i++) {
-      const item = townLabelItems[i];
-      _tmpLabelVec.set(item.loc.x, item.y, item.loc.z).applyMatrix4(camera.matrixWorldInverse);
-      if (_tmpLabelVec.z >= -0.5) {
-        item.el.style.display = 'none';
-        continue;
+      if (gearBtn) gearBtn.style.display = spec.hasGear ? '' : 'none';
+      hintAd.textContent = 'A / D: Links / Rechts';
+      hintWs.textContent = 'W / S: Sinken / Steigen (S halten = Looping)';
+      if (spec.isJet) {
+        hintSp.textContent = `${spec.name} • Raketen [F / Klick] • Fahrwerk [G]`;
+      } else if (spec.isBiplane) {
+        hintSp.textContent = `${spec.name} • Kunstflug-Rauch [F] • Fahrwerk [G]`;
+      } else {
+        hintSp.textContent = `${spec.name} • Fahrwerk [G]`;
       }
-      _tmpLabelVec.applyProjection(camera.projectionMatrix);
-      if (Math.abs(_tmpLabelVec.x) > 1.08 || Math.abs(_tmpLabelVec.y) > 1.08) {
-        item.el.style.display = 'none';
-        continue;
-      }
-      const sx = Math.round((_tmpLabelVec.x * 0.5 + 0.5) * cachedViewW);
-      const sy = Math.round((-(_tmpLabelVec.y * 0.5) + 0.5) * cachedViewH);
-      const dx = sx - halfW;
-      const dy = sy - halfH;
-      if (dx * dx + dy * dy < 3025) {
-        item.el.style.display = 'none';
-        continue;
-      }
-      const clampedX = Math.max(48, Math.min(cachedViewW - 48, sx));
-      const clampedY = Math.max(24, Math.min(cachedViewH - 16, sy));
-      item.el.style.display = 'block';
-      item.el.style.left = `${clampedX}px`;
-      item.el.style.top = `${clampedY}px`;
-    }
-
-    for (let i = 0; i < stationLabelItems.length; i++) {
-      const sItem = stationLabelItems[i];
-      const dxW = sItem.st.x - state.pos.x;
-      const dzW = sItem.st.z - state.pos.z;
-      if (dxW * dxW + dzW * dzW > maxStationDistSq) {
-        sItem.el.style.display = 'none';
-        continue;
-      }
-      _tmpLabelVec.set(sItem.st.x, sItem.y, sItem.st.z).applyMatrix4(camera.matrixWorldInverse);
-      if (_tmpLabelVec.z >= -0.5) {
-        sItem.el.style.display = 'none';
-        continue;
-      }
-      _tmpLabelVec.applyProjection(camera.projectionMatrix);
-      if (Math.abs(_tmpLabelVec.x) > 1.08 || Math.abs(_tmpLabelVec.y) > 1.08) {
-        sItem.el.style.display = 'none';
-        continue;
-      }
-      const sx = Math.round((_tmpLabelVec.x * 0.5 + 0.5) * cachedViewW);
-      const sy = Math.round((-(_tmpLabelVec.y * 0.5) + 0.5) * cachedViewH);
-      const clampedX = Math.max(48, Math.min(cachedViewW - 48, sx));
-      const clampedY = Math.max(24, Math.min(cachedViewH - 16, sy));
-      sItem.el.style.display = 'block';
-      sItem.el.style.left = `${clampedX}px`;
-      sItem.el.style.top = `${clampedY}px`;
     }
   }
 
